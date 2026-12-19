@@ -17,7 +17,7 @@ endif()
 add_executable(path_planning_main
     src/main.cpp
     src/bfs.cpp
-    # src/dijkstra.cpp
+    src/dijkstra.cpp
     # src/astar.cpp
 )
 target_include_directories(path_planning_main PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)

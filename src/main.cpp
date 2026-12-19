@@ -5,8 +5,7 @@
 
 #include "bfs.h"
 #include "grid.h"
-// 等同学 B / C 实现后取消注释，并与对应 .cpp 一起编译：
-// #include "dijkstra.h"
+#include "dijkstra.h"
 // #include "astar.h"
 
 namespace {
@@ -78,7 +77,7 @@ int main(int argc, char* argv[]) {
     printResult("BFS", map, solveBFS(map, start, goal));
 
     // 等同学 B / C 写好 dijkstra.cpp 和 astar.cpp 后取消下面注释：
-    // printResult("Dijkstra", map, solveDijkstra(map, start, goal));
+    printResult("Dijkstra", map, solveDijkstra(map, start, goal));
     // printResult("A*", map, solveAStar(map, start, goal));
 
     return 0;
