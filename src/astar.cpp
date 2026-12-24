@@ -17,8 +17,8 @@ int manhattan(const GridMap &map,int id1, int id2){
 	return std::abs(r-rr)+std::abs(c-cc);
 } 
 
-SearchResults solveManhattan(const GridMap &map, Point start, Point goal){
-	SearchResults result;
+SearchResult solveManhattan(const GridMap &map, Point start, Point goal){
+	SearchResult result;
 	
 	//开始计时
 	const auto time_start = std::chrono::steady_clock::now();
