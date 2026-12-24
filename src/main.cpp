@@ -78,7 +78,7 @@ int main(int argc, char* argv[]) {
 
     // 等同学 B / C 写好 dijkstra.cpp 和 astar.cpp 后取消下面注释：
     printResult("Dijkstra", map, solveDijkstra(map, start, goal));
-    // printResult("A*", map, solveAStar(map, start, goal));
+    printResult("A*", map, solveAStar(map, start, goal));
 
     return 0;
 }
