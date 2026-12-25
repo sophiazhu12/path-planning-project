@@ -23,23 +23,23 @@ add_executable(path_planning_main
 target_include_directories(path_planning_main PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # 批量基准实验入口（等同学 B / C 实现对应源文件后取消注释）
-# add_executable(benchmark
-#     src/benchmark.cpp
-#     src/bfs.cpp
-#     src/dijkstra.cpp
-#     src/astar.cpp
-#     src/path_validator.cpp
-# )
-# target_include_directories(benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+ add_executable(benchmark
+     src/benchmark.cpp
+     src/bfs.cpp
+     src/dijkstra.cpp
+     src/astar.cpp
+     src/path_validator.cpp
+ )
+ target_include_directories(benchmark PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # 正确性测试（等同学 B / C 实现对应源文件后取消注释）
-# enable_testing()
-# add_executable(test_algorithms
-#     tests/test_algorithms.cpp
-#     src/bfs.cpp
-#     src/dijkstra.cpp
-#     src/astar.cpp
-#     src/path_validator.cpp
-# )
-# target_include_directories(test_algorithms PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+ enable_testing()
+ add_executable(test_algorithms
+     tests/test_algorithms.cpp
+     src/bfs.cpp
+     src/dijkstra.cpp
+     src/astar.cpp
+     src/path_validator.cpp
+ )
+ target_include_directories(test_algorithms PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # add_test(NAME test_algorithms COMMAND test_algorithms)
