@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <tuple>
 #include <chrono>
+#include <queue>
+#include <vector>
+#include <iostream>
 
 int getId(const GridMap &map, int r, int c){
 	return r*map.cols+c;
@@ -12,12 +15,12 @@ Point getPoint(const GridMap &map, int id){
 }
 
 int manhattan(const GridMap &map,int id1, int id2){
-	Point {r,c}=getPoint(map,id1);
-	Point {rr,cc}=getPoint(map,id2);
+	auto [r, c] = getPoint(map, id1);
+    auto [rr, cc] = getPoint(map, id2);
 	return std::abs(r-rr)+std::abs(c-cc);
 } 
 
-SearchResult solveAstar(const GridMap &map, Point start, Point goal){
+SearchResult solveAStar(const GridMap &map, Point start, Point goal){
 	SearchResult result;
 	
 	//开始计时
@@ -34,10 +37,17 @@ SearchResult solveAstar(const GridMap &map, Point start, Point goal){
         result.found = true;
         result.path = {start};
         result.path_cost = 0;
+        const auto time_end = std::chrono::steady_clock::now();
         result.elapsed_ms = std::chrono::duration<double, std::milli>(time_end - time_start).count();
         return result;
     }
     
+    //测试
+/*    long long push_count = 0;
+    long long pop_count = 0;
+    long long stale_count = 0;
+*/
+
     //转换 
 	const int start_id=getId(map, start.r, start.c);
 	const int goal_id=getId(map, goal.r, goal.c);
@@ -47,28 +57,45 @@ SearchResult solveAstar(const GridMap &map, Point start, Point goal){
 	const int total = map.rows * map.cols;
 	std::vector<int> dist(total, INF);
 	std::vector<int> mht(total);
-	for(int i=0;i<total;i++) mht[i]=manhattan(map, i, goal_id); 
     std::vector<int> parent(total, -1);
+
+    for(int i=0;i<total;i++) mht[i]=manhattan(map, i, goal_id); 
     
-    using State = std::tuple<int, int, int>;
+    struct State {
+        int f;
+        int g;
+        int id;
+    };
+    struct StateCompare {
+        bool operator()(const State& a, const State& b) const {
+            return a.f > b.f;
+        }
+    };
     std::priority_queue<
         State,
         std::vector<State>,
-        std::greater<State>
+        StateCompare
     > pq;
-    
+
     dist[start_id] = 0;
     pq.push({mht[start_id]+dist[start_id], dist[start_id], start_id});
+	
 	
 	while (!pq.empty()) {
         State current = pq.top();
         pq.pop();
 
-        int current_g = std::get<1>(current);
-		int current_id = std::get<2>(current);
+        //测试
+        //++pop_count;
+
+        int current_g = current.g;
+        int current_id = current.id;    
 
         // 跳过已经过期的队列条目
         if (current_g != dist[current_id]) {
+            //测试
+            //++stale_count;
+
             continue;
         }
 
@@ -104,6 +131,10 @@ SearchResult solveAstar(const GridMap &map, Point start, Point goal){
 
                 pq.push({new_dist+mht[v], new_dist, v});
 
+                //测试
+                //++push_count;
+
+
                 // 记录队列峰值（按队列条目数量计算）
                 result.peak_frontier_size = std::max(result.peak_frontier_size, pq.size());
             }
@@ -120,7 +151,7 @@ SearchResult solveAstar(const GridMap &map, Point start, Point goal){
 
         int tmp = goal_id;
         while (tmp != -1) {
-            reversed_path.push_back(getPoint(tmp));
+            reversed_path.push_back(getPoint(map, tmp));
 
             if (tmp == start_id) {
                 break;
@@ -140,8 +171,14 @@ SearchResult solveAstar(const GridMap &map, Point start, Point goal){
             time_end - time_start
         ).count();
 
+    //测试
+/*	std::cout << "A* push=" << push_count
+          << " pop=" << pop_count
+          << " stale=" << stale_count
+          << " expanded=" << result.expanded_nodes
+          << "\n";
+*/
     return result;
-	
 	
 	
 }
