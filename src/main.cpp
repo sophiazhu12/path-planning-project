@@ -6,7 +6,7 @@
 #include "bfs.h"
 #include "grid.h"
 #include "dijkstra.h"
-// #include "astar.h"
+#include "astar.h"
 
 namespace {
 
