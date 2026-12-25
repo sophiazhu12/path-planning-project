@@ -1,0 +1,212 @@
+[
+    {
+        "filename": "random_20x20_01.txt",
+        "type": "random",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281220
+    },
+    {
+        "filename": "random_20x20_02.txt",
+        "type": "random",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281221
+    },
+    {
+        "filename": "random_20x20_03.txt",
+        "type": "random",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281222
+    },
+    {
+        "filename": "random_20x20_04.txt",
+        "type": "random",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281223
+    },
+    {
+        "filename": "random_20x20_05.txt",
+        "type": "random",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281224
+    },
+    {
+        "filename": "maze_20x20_01.txt",
+        "type": "maze",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281720
+    },
+    {
+        "filename": "maze_20x20_02.txt",
+        "type": "maze",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281721
+    },
+    {
+        "filename": "maze_20x20_03.txt",
+        "type": "maze",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281722
+    },
+    {
+        "filename": "maze_20x20_04.txt",
+        "type": "maze",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281723
+    },
+    {
+        "filename": "maze_20x20_05.txt",
+        "type": "maze",
+        "rows": 20,
+        "cols": 20,
+        "seed": 20281724
+    },
+    {
+        "filename": "random_50x50_01.txt",
+        "type": "random",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311220
+    },
+    {
+        "filename": "random_50x50_02.txt",
+        "type": "random",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311221
+    },
+    {
+        "filename": "random_50x50_03.txt",
+        "type": "random",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311222
+    },
+    {
+        "filename": "random_50x50_04.txt",
+        "type": "random",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311223
+    },
+    {
+        "filename": "random_50x50_05.txt",
+        "type": "random",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311224
+    },
+    {
+        "filename": "maze_50x50_01.txt",
+        "type": "maze",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311720
+    },
+    {
+        "filename": "maze_50x50_02.txt",
+        "type": "maze",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311721
+    },
+    {
+        "filename": "maze_50x50_03.txt",
+        "type": "maze",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311722
+    },
+    {
+        "filename": "maze_50x50_04.txt",
+        "type": "maze",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311723
+    },
+    {
+        "filename": "maze_50x50_05.txt",
+        "type": "maze",
+        "rows": 50,
+        "cols": 50,
+        "seed": 20311724
+    },
+    {
+        "filename": "random_100x100_01.txt",
+        "type": "random",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361220
+    },
+    {
+        "filename": "random_100x100_02.txt",
+        "type": "random",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361221
+    },
+    {
+        "filename": "random_100x100_03.txt",
+        "type": "random",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361222
+    },
+    {
+        "filename": "random_100x100_04.txt",
+        "type": "random",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361223
+    },
+    {
+        "filename": "random_100x100_05.txt",
+        "type": "random",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361224
+    },
+    {
+        "filename": "maze_100x100_01.txt",
+        "type": "maze",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361720
+    },
+    {
+        "filename": "maze_100x100_02.txt",
+        "type": "maze",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361721
+    },
+    {
+        "filename": "maze_100x100_03.txt",
+        "type": "maze",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361722
+    },
+    {
+        "filename": "maze_100x100_04.txt",
+        "type": "maze",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361723
+    },
+    {
+        "filename": "maze_100x100_05.txt",
+        "type": "maze",
+        "rows": 100,
+        "cols": 100,
+        "seed": 20361724
+    }
+]
