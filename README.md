@@ -4,33 +4,36 @@
 
 ## 目录结构
 
-```text （ABC表示我们的分工，比如【A】表示A同学主要需要修改的文件）
+```text
 grid-path-planning-bench/
-├── README.md                # 项目说明、目录用途、分工与实验规范
-├── docs/                    # 作业说明与技术报告
-│   └── assignment_spec.docx # 课程大作业要求原文
-├── include/                 # 头文件（接口声明）
-│   ├── grid.h               # [A] 栅格地图结构、文本读写、统一结果结构与四邻接顺序
-│   ├── bfs.h                # [A] BFS 算法接口（基于队列）
-│   ├── dijkstra.h           # [B] Dijkstra 算法接口（基于优先队列）
-│   ├── astar.h              # [C] A* 算法接口（基于优先队列 + 曼哈顿距离）
-│   └── path_validator.h     # [C] 路径合法性、代价与算法一致性校验接口
-├── src/                     # 源码实现与程序入口
-│   ├── bfs.cpp              # [A] BFS 实现
-│   ├── dijkstra.cpp         # [B] Dijkstra 实现
-│   ├── astar.cpp            # [C] A* 实现
-│   ├── path_validator.cpp   # [C] 路径校验实现
-│   ├── main.cpp             # [A] 单图调试/演示入口
-│   └── benchmark.cpp        # [C] 批量实验入口（统一计时、输出 CSV 至 results/）
-├── tests/                   # 正确性测试（正常/无路径/起终点相同/一致性校验）
-│   └── test_algorithms.cpp  # [A/C] 三大算法单元测试与结果一致性校验
-├── data/                    # 固定栅格地图样本
-│   ├── mini/                # [A] 手敲的 2 张 5×5 迷你小图（供三人初期联调）
-│   └── bench/               # [B] 脚本生成的正式测试大地图（大中小规模 + 多种地形）
-├── scripts/                 # 自动化脚本
-│   ├── generate_maps.py     # [B] 固定随机种子批量生成地图至 data/bench/
-│   └── plot_results.py      # [C] 读取 results/ 中 CSV 并绘制对比图表
-└── results/                 # [C] 实验输出的原始 CSV 数据与生成的图表
+├── README.md                        # 项目说明、目录用途、分工与实验规范
+├── docs/                            # 作业说明与技术报告
+│   ├── assignment_spec.docx         # 课程大作业要求原文
+│   └── report.tex                   # 技术报告 LaTeX 源码
+├── include/                         # 头文件（接口声明）
+│   ├── grid.h                       # [朱一心] 栅格地图结构、文本读写、统一结果结构与四邻接顺序
+│   ├── bfs.h                        # [朱一心] BFS 算法接口（基于队列）
+│   ├── dijkstra.h                   # [沈宸萱] Dijkstra 算法接口（基于优先队列）
+│   ├── astar.h                      # [何煦晨] A* 算法接口（基于优先队列 + 曼哈顿距离）
+│   └── path_validator.h             # [何煦晨] 路径合法性、代价与算法一致性校验接口
+├── src/                             # 源码实现与程序入口
+│   ├── bfs.cpp                      # [朱一心] BFS 实现
+│   ├── dijkstra.cpp                 # [沈宸萱] Dijkstra 实现
+│   ├── astar.cpp                    # [何煦晨] A* 实现
+│   ├── path_validator.cpp           # [何煦晨] 路径校验实现
+│   ├── main.cpp                     # [朱一心] 单图调试/演示入口
+│   ├── benchmark.cpp                # [何煦晨] 批量实验入口（统一计时、输出 CSV 至 results/）
+│   └── astar_tiebreak_ablation.cpp  # A* 同 f 值并列规则消融实验入口
+├── tests/                           # 正确性测试（正常/无路径/起终点相同/一致性校验）
+│   └── test_algorithms.cpp          # [朱一心/何煦晨] 三大算法单元测试与结果一致性校验
+├── data/                            # 固定栅格地图样本
+│   ├── mini/                        # [朱一心] 手敲的 2 张 5×5 迷你小图（供三人初期联调）
+│   └── bench/                       # [沈宸萱] 脚本生成的正式测试大地图（大中小规模 + 多种地形）
+├── scripts/                         # 自动化脚本
+│   ├── generate_maps.py             # [沈宸萱] 固定随机种子批量生成地图至 data/bench/
+│   ├── plot_results.py              # [何煦晨] 读取 results/ 中 CSV 并绘制主实验与 BFS 消融图表
+│   └── plot_astar_ablation.py       # 读取 astar_tiebreak_ablation.csv 并绘制消融对比图
+└── results/                         # [何煦晨] 实验输出的原始 CSV 数据与生成的图表
 ```
 
 > 注：如需在后续扩展中手写队列/堆（如对比不同优先队列实现），可在 `include/` 中补充对应头文件；基础实现允许使用 C++ 标准库容器（需自行实现搜索逻辑与统计）。
@@ -75,9 +78,9 @@ grid-path-planning-bench/
 
 | 成员 | 负责算法 | 配套任务 | 对应文件 |
 | --- | --- | --- | --- |
-| **同学 A** | BFS | 定好地图文本格式、搭好基础代码框架，手敲 **2 张 5×5 迷你小图** 上传 GitHub，让大家立刻开工 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
-| **同学 B** | Dijkstra | 按 A 定好的格式，写脚本批量生成**正式测试用大地图**（覆盖大中小规模 + 空旷/狭窄通道等地形，固定随机种子） | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
-| **同学 C** | A* | 写简单的路径核对代码；等三人算法在小图调通后，在**同一台电脑**上统一用 B 的正式地图跑实验、导数据并画图 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
+| **朱一心** | BFS | 定好地图文本格式、搭好基础代码框架，手敲 **2 张 5×5 迷你小图** 上传 GitHub，让大家立刻开工 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
+| **沈宸萱** | Dijkstra | 按统一格式写脚本批量生成**正式测试用大地图**（覆盖大中小规模 + 空旷/狭窄通道等地形，固定随机种子） | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
+| **何煦晨** | A* | 写路径核对代码；等三人算法在小图调通后，在**同一台电脑**上统一用正式地图跑实验、导数据并画图 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
 
 ## 作业要求关键约束
 
@@ -163,7 +166,9 @@ grid-path-planning-bench/
 | `test_algorithms.exe` | 无参数 | 自动读取 `data/mini/mini_01_path.txt` 与 `mini_02_no_path.txt`，校验正常路径、无路径、起终点相同、起点为障碍物 4 类用例。 |
 | `scripts/generate_maps.py` | 无参数（如需改规模/障碍率/种子，直接编辑脚本顶部常量） | 使用固定基础种子 `20261219`、`OBSTACLE_RATE = 0.18`、规模 `[20, 50, 100]`，向 `data/bench/` 输出 30 张 `.txt` 地图和 `metadata.json`。 |
 | `benchmark.exe` | 无参数 | 自动扫描 `data/bench/` 中符合 `<layout>_<N>x<N>_<idx>.txt` 命名的地图，对每张地图按 `S`→`T` 跑三算法各 **3 次**，写入 `results/benchmark_results.csv`。 |
-| `scripts/plot_results.py` | 无参数 | 读取 `results/benchmark_results.csv`，导出 `results/benchmark_summary.csv` 与上述 5 张 PNG 对比图。 |
+| `scripts/plot_results.py` | 无参数 | 读取 `results/benchmark_results.csv`（及可选的 `benchmark_results_2d_bfs.csv`），导出 `results/benchmark_summary.csv` 与主实验/BFS 消融共 6 张 PNG 图。 |
+| `astar_tiebreak_ablation.exe` | 无参数 | 对比 `BFS_1D` 与 A* 三种并列规则，写入 `results/astar_tiebreak_ablation.csv`。 |
+| `scripts/plot_astar_ablation.py` | 无参数 | 读取 `results/astar_tiebreak_ablation.csv`，生成 `results/astar_tiebreak_ablation.png`。 |
 
 ### 运行命令
 
@@ -191,6 +196,11 @@ g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dij
 python scripts/plot_results.py
 # 若默认 python 未安装 matplotlib（如本机），可改用带 matplotlib 的环境，例如：
 # D:\Anaconda\python.exe scripts/plot_results.py
+
+# 6. 复现 A* 同 f 值并列规则消融实验（可选）
+g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/astar_tiebreak_ablation.cpp src/bfs.cpp src/path_validator.cpp -o astar_tiebreak_ablation.exe
+./astar_tiebreak_ablation.exe
+python scripts/plot_astar_ablation.py
 ```
 
 > 备注：自定义测试地图只要满足上文的文本格式约定（第一行 `<rows> <cols>`，后续行使用 `S`、`T`、`.`、`#`）即可传给 `main.exe` 运行；若要被 `benchmark.exe` 批量读取，则需放入 `data/bench/` 并按 `<layout>_<N>x<N>_<idx>.txt` 命名。
