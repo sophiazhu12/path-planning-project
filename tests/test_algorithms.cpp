@@ -100,8 +100,16 @@ void testStartEqualsGoal() {
     check(dijkstra.path.size() == 1, "Dijkstra path has one node");
     check(astar.path.size() == 1, "A* path has one node");
 
+    check(validatePath(map, bfs.path, start, start),
+          "BFS start==goal path is valid");
+    check(validatePath(map, dijkstra.path, start, start),
+          "Dijkstra start==goal path is valid");
     check(validatePath(map, astar.path, start, start),
           "A* start==goal path is valid");
+
+    check(bfs.peak_frontier_size == 0, "BFS start==goal peak frontier is 0");
+    check(dijkstra.peak_frontier_size == 0, "Dijkstra start==goal peak frontier is 0");
+    check(astar.peak_frontier_size == 0, "A* start==goal peak frontier is 0");
 }
 
 void testInvalidStartOrGoal() {
@@ -115,8 +123,12 @@ void testInvalidStartOrGoal() {
     check(!map.isWalkable(blocked.r, blocked.c),
         "test coordinate is blocked");
 
+    SearchResult bfs = solveBFS(map, blocked, goal);
+    SearchResult dijkstra = solveDijkstra(map, blocked, goal);
     SearchResult astar = solveAStar(map, blocked, goal);
 
+    check(!bfs.found, "BFS rejects blocked start");
+    check(!dijkstra.found, "Dijkstra rejects blocked start");
     check(!astar.found, "A* rejects blocked start");
 }
 

@@ -1,5 +1,6 @@
 #include "path_validator.h"
 
+#include <cstddef>
 #include <cstdlib>
 
 bool validatePath(const GridMap& map, const std::vector<Point>& path, const Point& start, const Point& goal) {

@@ -6,7 +6,6 @@
 
 ```text （ABC表示我们的分工，比如【A】表示A同学主要需要修改的文件）
 grid-path-planning-bench/
-├── CMakeLists.txt           # CMake 构建配置（主程序、测试、基准实验）
 ├── README.md                # 项目说明、目录用途、分工与实验规范
 ├── docs/                    # 作业说明与技术报告
 │   └── assignment_spec.docx # 课程大作业要求原文
@@ -40,7 +39,6 @@ grid-path-planning-bench/
 
 | 目录 / 文件 | 用途说明 |
 | --- | --- |
-| `CMakeLists.txt` | 管理编译选项、可执行目标（`main` / `benchmark`）与测试目标（`tests`）。 |
 | `docs/` | 存放作业说明（`assignment_spec.docx`）及后续技术报告。 |
 | `include/` | 存放公共数据结构（栅格地图、搜索结果统计）、三大算法与路径校验的接口声明。 |
 | `src/` | 存放核心实现代码，以及单图演示入口（`main.cpp`）和批量基准实验入口（`benchmark.cpp`）。 |
@@ -95,26 +93,106 @@ grid-path-planning-bench/
 - **正确性测试**：必须覆盖**存在路径**、**无路径**、**起终点相同**以及**三算法结果一致性**校验。
 - **报告要求**：A4 排版，正文建议 6—8 页；需包含成员分工、AI 工具使用说明与参考文献。
 
+## 实验结果概览
+
+当前仓库中的基准实验数据均在**同一台机器**上使用 `g++ 8.1.0 -std=c++17 -O2` 重新测得（已替换原不同机器的旧数据），并保留了一组二维 `vector<vector<bool>>` BFS 对照数据用于消融验证：
+
+- 主实验数据：[`results/benchmark_results.csv`](results/benchmark_results.csv)（`BFS`、`Dijkstra`、`A*` 均采用一维连续数组内存布局）
+- 消融对照数据：[`results/benchmark_results_2d_bfs.csv`](results/benchmark_results_2d_bfs.csv)（仅 `BFS` 使用旧版二维 `std::vector<std::vector<bool>>`）
+- 两者均为 **270 条记录**（30 张地图 × 3 种算法 × 3 次独立重复；`found=1` 与 `valid=1` 均为 **270/270**，同一地图下三算法最优代价 **0 偏差**，重复测量间扩展次数与队列峰值 **0 偏差**）。
+
+### 主实验汇总数据（一维统一布局，每组 5 张固定种子地图）
+
+运行时间口径：先对每张地图的 3 次独立测量取**中位数**以削弱冷启动抖动，再对同组 5 张地图求均值。完整统计表见 [`results/benchmark_summary.csv`](results/benchmark_summary.csv)。
+
+| 地形 | 规模 | 算法 | 平均最优代价 | 平均实际扩展次数 | 平均队列峰值 | 运行时间均值 (ms) | 扩展/BFS | 时间/BFS | 峰值/BFS |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `random` | 20×20 | BFS | 38.0 | 321.8 | 19.8 | 0.0071 | 100.0% | 100.0% | 100.0% |
+| `random` | 20×20 | Dijkstra | 38.0 | 322.0 | 19.4 | 0.0134 | 100.1% | 189.5% | 98.0% |
+| `random` | 20×20 | A* | 38.0 | 144.0 | 57.0 | 0.0082 | 44.8% | 115.6% | 287.9% |
+| `random` | 50×50 | BFS | 98.0 | 2047.6 | 49.4 | 0.0348 | 100.0% | 100.0% | 100.0% |
+| `random` | 50×50 | Dijkstra | 98.0 | 2047.6 | 49.2 | 0.0934 | 100.0% | 268.2% | 99.6% |
+| `random` | 50×50 | A* | 98.0 | 661.0 | 252.8 | 0.0399 | 32.3% | 114.5% | 511.7% |
+| `random` | 100×100 | BFS | 198.0 | 8172.0 | 100.8 | 0.1455 | 100.0% | 100.0% | 100.0% |
+| `random` | 100×100 | Dijkstra | 198.0 | 8172.0 | 101.0 | 0.4169 | 100.0% | 286.5% | 100.2% |
+| `random` | 100×100 | A* | 198.0 | 2005.0 | 649.2 | 0.1524 | 24.5% | 104.7% | 644.1% |
+| `maze` | 20×20 | BFS | 90.8 | 122.8 | 4.4 | 0.0035 | 100.0% | 100.0% | 100.0% |
+| `maze` | 20×20 | Dijkstra | 90.8 | 123.2 | 4.2 | 0.0045 | 100.3% | 126.7% | 95.5% |
+| `maze` | 20×20 | A* | 90.8 | 104.8 | 5.0 | 0.0036 | 85.3% | 102.3% | 113.6% |
+| `maze` | 50×50 | BFS | 361.2 | 554.4 | 5.8 | 0.0117 | 100.0% | 100.0% | 100.0% |
+| `maze` | 50×50 | Dijkstra | 361.2 | 556.0 | 5.8 | 0.0162 | 100.3% | 138.9% | 100.0% |
+| `maze` | 50×50 | A* | 361.2 | 492.8 | 5.6 | 0.0128 | 88.9% | 109.4% | 96.6% |
+| `maze` | 100×100 | BFS | 1649.2 | 3297.4 | 9.4 | 0.1125 | 100.0% | 100.0% | 100.0% |
+| `maze` | 100×100 | Dijkstra | 1649.2 | 3299.6 | 9.6 | 0.1544 | 100.1% | 137.3% | 102.1% |
+| `maze` | 100×100 | A* | 1649.2 | 3054.4 | 10.2 | 0.1146 | 92.6% | 101.9% | 108.5% |
+
+### 消融验证：BFS 二维 `vector<bool>` vs 一维 `uint8_t`（同机 `-O2`）
+
+| 地形 | 规模 | BFS 二维 (ms) | BFS 一维 (ms) | 一维加速比 | Dijkstra (ms) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `random` | 20×20 | 0.0072 | 0.0071 | 1.02× | 0.0134 |
+| `random` | 50×50 | 0.0527 | 0.0348 | 1.51× | 0.0934 |
+| `random` | 100×100 | 0.1537 | 0.1455 | 1.06× | 0.4169 |
+| `maze` | 20×20 | 0.0068 | 0.0035 | **1.92×** | 0.0045 |
+| `maze` | 50×50 | 0.0181 | 0.0117 | **1.55×** | 0.0162 |
+| `maze` | 100×100 | 0.1125 | 0.1125 | 1.00× | 0.1544 |
+
+### 主要结论
+
+- **同数据结构下，启发式大幅加速 A*（vs Dijkstra）**：在同样使用一维数组与二叉堆 `std::priority_queue` 的前提下，`100×100` 随机图上 A* 将实际扩展次数降到 Dijkstra 的 **24.5%**（`2005` vs `8172`），运行时间快了 **2.74 倍**（`0.1524 ms` vs `0.4169 ms`）；迷宫 `100×100` 上因墙体绕路削弱启发式，仅减少 **7.4%** 扩展、提速 **1.35 倍**。
+- **单位边权下，A* 的节点减少并未跑赢一维 BFS 的时间**：虽然随机图 `100×100` 上 A* 少扩展了 **75.5%**，但开启 `-O2` 并统一为一维数组后，BFS 的 `O(1)` 队列操作极其廉价，而 A* 的二叉堆维护成本叠加无 tie-breaking 导致的 `f` 并列堆积（队列峰值高达 BFS 的 **6.4 倍**，`649.2` vs `100.8`），使 A* 耗时（`0.1524 ms`）与 BFS（`0.1455 ms`）几乎持平甚至略慢。
+- **消融验证实锤了“内存布局影响迷宫排名”**：旧版 BFS（二维 `vector<vector<bool>>`）在 `maze 20×20`（`0.0068` vs `0.0045 ms`）和 `maze 50×50`（`0.0181` vs `0.0162 ms`）上确实慢于 Dijkstra；仅将 BFS 改为一维连续 `uint8_t` 数组后，分别提速 **1.92×** 与 **1.55×**，在全部 6 组设置上均快于 Dijkstra。
+- **对比图表**（由 `scripts/plot_results.py` 生成）：
+  - `results/expanded_nodes_comparison.png`（实际扩展次数对比）
+  - `results/elapsed_time_comparison.png`（运行时间对比）
+  - `results/peak_frontier_comparison.png`（待扩展队列峰值条目数对比）
+  - `results/astar_relative_efficiency.png`（A* 相对 BFS 三项指标比例）
+  - `results/scaling_overview.png`（2×2 规模增长曲线总览）
+  - `results/bfs_2d_vs_1d_ablation.png`（BFS 二维 `vector<bool>` vs 一维 `uint8_t` 消融对照）
+
 ## 环境依赖与运行说明
 
-> 当前已搭好框架与 `CMakeLists.txt`，各算法 `.cpp` 与脚本待实现后即可按以下流程运行：
+- **编译环境**：支持 C++17 及以上的 GCC / Clang（本仓库直接使用 `g++` 编译）
+- **脚本环境**：Python 3（`generate_maps.py` 仅依赖标准库；`plot_results.py` 额外依赖 `matplotlib` 与 `numpy`）
 
-- **编译环境**：支持 C++17 及以上的 GCC / Clang / MSVC，CMake 3.16+
-- **脚本环境**：Python 3（地图生成与绘图）
+### 各程序需要什么输入
+
+| 程序 | 输入方式 / 命令行参数 | 默认行为与输出 |
+| --- | --- | --- |
+| `main.exe` | **无参数**、`[map_file]`，或 `[map_file] [sr] [sc] [gr] [gc]`（坐标从 `0` 开始，先 `行` 后 `列`） | 无参数默认读 `data/mini/mini_01_path.txt` 并使用图中 `S`/`T`；若传入的地图不含 `S`/`T`，则必须补齐 4 个坐标。在终端输出三算法统计结果与带 `*` 路径的地图。 |
+| `test_algorithms.exe` | 无参数 | 自动读取 `data/mini/mini_01_path.txt` 与 `mini_02_no_path.txt`，校验正常路径、无路径、起终点相同、起点为障碍物 4 类用例。 |
+| `scripts/generate_maps.py` | 无参数（如需改规模/障碍率/种子，直接编辑脚本顶部常量） | 使用固定基础种子 `20261219`、`OBSTACLE_RATE = 0.18`、规模 `[20, 50, 100]`，向 `data/bench/` 输出 30 张 `.txt` 地图和 `metadata.json`。 |
+| `benchmark.exe` | 无参数 | 自动扫描 `data/bench/` 中符合 `<layout>_<N>x<N>_<idx>.txt` 命名的地图，对每张地图按 `S`→`T` 跑三算法各 **3 次**，写入 `results/benchmark_results.csv`。 |
+| `scripts/plot_results.py` | 无参数 | 读取 `results/benchmark_results.csv`，导出 `results/benchmark_summary.csv` 与上述 5 张 PNG 对比图。 |
+
+### 运行命令
+
+> 请在**项目根目录**下执行以下命令，确保相对路径 `data/`、`results/` 正确解析。
 
 ```bash
-# 1. 配置与编译
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
+# 1. 编译并运行单图演示
+g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp -o main.exe
+./main.exe                                 # 默认跑 data/mini/mini_01_path.txt
+./main.exe data/bench/random_20x20_01.txt  # 指定地图，使用图内 S/T
+./main.exe data/mini/mini_01_path.txt 0 0 0 0  # 指定地图与起终点坐标（示例：起终点相同）
 
-# 2. 运行单图演示 / 批量基准测试（Windows 下在 build/Release 或 build/ 中）
-./build/path_planning_main
-./build/benchmark
+# 2. 编译并运行正确性测试
+g++ -std=c++17 -O2 -Wall -Wextra -Iinclude tests/test_algorithms.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o test_algorithms.exe
+./test_algorithms.exe
 
-# 3. 运行正确性测试
-ctest --test-dir build --output-on-failure
-
-# 4. 生成正式地图与绘图
+# 3. 生成正式地图至 data/bench/（已生成 30 张，固定种子 20261219；不重跑可跳过）
 python scripts/generate_maps.py
+
+# 4. 编译并运行批量基准实验（输出至 results/benchmark_results.csv）
+g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o benchmark.exe
+./benchmark.exe
+
+# 5. 根据 results/benchmark_results.csv 生成汇总表与对比图表（需 matplotlib、numpy）
 python scripts/plot_results.py
+# 若默认 python 未安装 matplotlib（如本机），可改用带 matplotlib 的环境，例如：
+# D:\Anaconda\python.exe scripts/plot_results.py
 ```
+
+> 备注：自定义测试地图只要满足上文的文本格式约定（第一行 `<rows> <cols>`，后续行使用 `S`、`T`、`.`、`#`）即可传给 `main.exe` 运行；若要被 `benchmark.exe` 批量读取，则需放入 `data/bench/` 并按 `<layout>_<N>x<N>_<idx>.txt` 命名。
+>
+> 编译提示：若在 Windows 上使用较旧的 MinGW `g++ 8.1.0`，编译 `src/benchmark.cpp` 时 `<filesystem>` 可能报模板错误，可升级至 GCC 9+ / Clang，或将目录遍历替换为 `<dirent.h>`。

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -243,6 +244,13 @@ int main() {
                   << map_dir << "\n";
         return 1;
     }
+
+    // 按 (layout, size, index) 排序，保证 CSV 输出顺序稳定易读
+    std::sort(maps.begin(), maps.end(), [](const MapInfo& a, const MapInfo& b) {
+        if (a.layout != b.layout) return a.layout < b.layout;
+        if (a.size != b.size) return a.size < b.size;
+        return a.index < b.index;
+    });
 
     //int tested=0;
 

@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 页面与基础宏包 ====================
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}       % 三线表
+\usepackage{graphicx}       % 插图
+\usepackage{hyperref}       % 目录与超链接
+\usepackage{enumitem}       % 列表间距优化
+\usepackage{xcolor}
+\usepackage{listings}       % 代码块（如需展示关键代码）
+\usepackage{caption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{gray},
+    frame=single,
+    breaklines=true,
+    columns=flexible
+}
+
+\linespread{1.25}
+
+% ==================== 标题信息 ====================
+\title{\textbf{基于栅格地图的路径规划算法对照研究：\\BFS、Dijkstra 与 A* 的搜索效率分析}}
+\author{
+    同学 A（学号：XXXX）\quad
+    同学 B（学号：XXXX）\quad
+    同学 C（学号：XXXX）\\[0.5em]
+    \small 《数据结构》课程大作业技术报告（专题二 · 任务 A）
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% ==================== 摘要 ====================
+\begin{abstract}
+路径规划是人工智能与图搜索领域的核心基础问题，不同搜索策略与底层数据结构的选择直接决定了状态探索顺序及时间、空间开销。本文围绕二维四邻接栅格地图上的最短路径规划问题，在统一地图格式、邻居遍历顺序与性能统计口径的可比实验框架下，基于 C++ 分别实现了基于队列的广度优先搜索（BFS）、基于优先队列的 Dijkstra 算法以及采用曼哈顿距离启发式的 A* 算法。通过覆盖正常可达、不可达及起终点重合等边界用例的正确性测试，验证了三种算法的路径合法性与最优代价一致性。随后，我们在多种地图规模与障碍物布局（如开放区域与狭窄通道）上开展了对照实验，定量比较了路径代价、实际扩展次数、待扩展队列峰值条目数与运行时间。实验结果表明，\textcolor{red}{【TODO：等最终实验数据出炉后，用 2--3 句话概括核心结论，回答启发式在何种地图上减少搜索以及是否转化为时间/队列规模收益】}。
+
+\noindent\textbf{关键词：}路径规划；广度优先搜索；Dijkstra 算法；A* 算法；队列；优先队列
+\end{abstract}
+
+
+% ==================== 第一章 ====================
+\section{研究背景与问题陈述}
+
+\subsection{研究背景}
+路径规划关注如何从给定起点状态出发，通过一系列合法行动到达目标状态，在机器人导航、游戏寻路与自动规划系统中具有广泛应用。将离散网格空间中的位置与移动关系抽象为图结构后，不同的待扩展节点组织方式（如先进先出队列与按优先级排序的优先队列）会直接决定状态的访问顺序、冗余搜索量以及数据结构自身的维护代价。
+
+在无权或单位边权的栅格地图上，广度优先搜索（BFS）、Dijkstra 算法与 A* 算法均可保证求得最优路径，但三者在搜索范围与维护开销上存在显著差异：BFS 以 $O(1)$ 的入队出队代价按层扩展，却缺乏目标方向引导；Dijkstra 算法通过优先队列按当前已知最小代价 $g$ 扩展，适用于更一般的非负权图；A* 算法进一步引入对剩余代价的启发式估计 $h$，按 $f = g + h$ 调度搜索优先级。因此，在同一实验环境下系统比较这三种方法，有助于深入理解“算法搜索策略”与“底层数据结构开销”之间的权衡。
+
+\subsection{问题陈述与研究目标}
+本文针对《数据结构》大作业专题二任务 A，将研究问题形式化如下：给定一张 $R \times C$ 的二维栅格地图，每个单元格为可通行空地或不可通行障碍物，移动规则统一设定为\textbf{四邻接移动（上、右、下、左）}且\textbf{单位移动代价为 $1$}。给定起点 $S$ 与终点 $T$，求解从 $S$ 到 $T$ 的一条最短合法路径（或判定不存在路径）。
+
+本研究旨在回答以下核心问题：
+\begin{enumerate}[itemsep=2pt]
+    \item 在统一地图环境、固定邻居遍历顺序与统一统计口径下，BFS、Dijkstra 与 A* 在不同地图规模与障碍布局下的搜索效率差异如何？
+    \item A* 引入的曼哈顿距离启发式在何种地图布局下能够显著减少实际节点扩展次数？
+    \item 节点扩展次数的减少是否能够稳定转化为运行时间缩短与待扩展队列峰值规模下降？
+\end{enumerate}
+
+% ==================== 第二章 ====================
+\section{相关工作}
+图上最短路径搜索已有成熟理论基础：Dijkstra 提出了面向非负权图的经典单源最短路径算法~\cite{dijkstra1959}；Hart 等人在此基础上引入可采纳启发式函数 $h(n)$ 提出 A* 算法，在保证最优性的同时显著缩小搜索范围~\cite{hart1968}。在教学实践中，Stanford CS106B 的 Trailblazer 项目以栅格寻路为载体对比了不同搜索策略与队列组织的效率~\cite{trailblazer}。本文聚焦静态栅格地图上的基础对照实验，重点分析队列、优先队列及启发式机制带来的时间与空间权衡。
+
+% ==================== 第三章 ====================
+\section{数据结构与实现方法}
+
+\subsection{统一问题建模与公共数据结构（同学 A）}
+
+为了保证三种算法在完全相同的实验条件下运行且便于三人并行协作，项目首先定义了公共基础层（\texttt{include/grid.h}），统一约定地图表示、邻居遍历顺序、算法接口与性能统计口径。
+
+\subsubsection{地图表示与合法性校验（\texttt{GridMap}）}
+栅格地图采用纯文本格式存储：首行给出地图行数 $R$ 与列数 $C$，随后 $R$ 行每行包含 $C$ 个字符，其中 \texttt{.} 表示可通行空地、\texttt{\#} 表示障碍物，\texttt{S} 与 \texttt{T} 分别用于标记默认起点与终点（亦支持通过命令行参数覆盖起终点坐标）。
+
+在内存中，\texttt{GridMap} 使用 \texttt{std::vector<std::string>} 存储二维字符网格，并提供以下核心操作：
+\begin{itemize}[itemsep=2pt]
+    \item \texttt{loadFromFile(filename)}：采用“先读入临时变量校验、通过后再整体提交”的安全策略，严格检查文件可读性、行列数正性、每行长度一致性、非法字符以及 \texttt{S}/\texttt{T} 是否重复出现，防止脏数据污染地图状态。
+    \item \texttt{inBounds(r, c)} 与 \texttt{isWalkable(r, c)}：分别以 $O(1)$ 时间完成坐标边界检查与障碍物判定（\texttt{.}、\texttt{S}、\texttt{T} 均视为可通行）。
+\end{itemize}
+
+\subsubsection{全局统一的邻居遍历顺序与成绩单结构（\texttt{SearchResult}）}
+为消除遍历顺序差异对实验可比性的干扰，公共头文件定义了全局常量方向数组 \texttt{DR[4] = \{-1, 0, 1, 0\}} 与 \texttt{DC[4] = \{0, 1, 0, -1\}}，强制所有算法按\textbf{上 $\rightarrow$ 右 $\rightarrow$ 下 $\rightarrow$ 左}的固定顺序枚举四邻接节点。
+
+所有算法共享统一的函数签名 \texttt{SearchResult solveX(const GridMap\& map, Point start, Point goal)}，并返回统一的统计结构体 \texttt{SearchResult}，包含以下字段与严格统计口径：
+\begin{itemize}[itemsep=2pt]
+    \item \texttt{found}（\texttt{bool}）：标识起点与终点之间是否存在合法路径。
+    \item \texttt{path} 与 \texttt{path\_cost}：存储从起点到终点的完整坐标序列及路径总步数（起终点相同时 \texttt{path} 仅含起点，\texttt{path\_cost = 0}）。
+    \item \texttt{expanded\_nodes}（实际扩展次数）：统一定义为\textbf{有效状态出队并执行邻居枚举的次数}。当出队节点即为目标节点 \texttt{goal} 时，算法直接终止、不执行邻居枚举，故不计入扩展次数；优先队列中跳过的过期条目亦不计入。
+    \item \texttt{peak\_frontier\_size}（待扩展队列峰值条目数）：记录整个搜索过程中队列或优先队列内同时存在的最大条目数量；若同一状态被重复入队，多个条目分别计数。
+    \item \texttt{elapsed\_ms}：使用 \texttt{std::chrono::steady\_clock} 测量单次求解函数的纯运行时间（单位：毫秒），不包含地图文件 I/O 与结果打印时间。
+\end{itemize}
+
+\subsection{广度优先搜索（BFS）实现与复杂度分析（同学 A）}
+
+\subsubsection{数据结构选型与算法流程}
+在单位边权栅格图中，BFS 通过维护一个先进先出（FIFO）队列按距离起点由近及远的层次逐层扩展，首次到达目标节点时即可保证路径长度最优。本实现（\texttt{src/bfs.cpp}）选用 C++ 标准库队列 \texttt{std::queue<Point>}（底层默认基于分段连续数组 \texttt{std::deque}）管理待扩展节点，并辅以两个 $R \times C$ 的二维 \texttt{std::vector}：
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{访问标记表 \texttt{visited}}（二维布尔表）：记录节点是否已发现，避免环路导致的重复搜索。
+    \item \textbf{前驱记录表 \texttt{parent}}（二维坐标表，初值 \texttt{\{-1, -1\}}）：记录每个首次被发现节点的前驱坐标，用于在找到终点后回溯重构路径。
+\end{itemize}
+
+核心执行流程如下：
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{边界与特判处理}：启动计时器后，先校验起点与终点是否合法可通行；若 \texttt{start == goal}，直接置 \texttt{found = true}、\texttt{path = \{start\}}、\texttt{path\_cost = 0}、\texttt{expanded\_nodes = 0} 并返回。
+    \item \textbf{初始化入队}：标记 \texttt{visited[start] = true}，将起点入队，并置 \texttt{peak\_frontier\_size = 1}。
+    \item \textbf{逐层扩展主循环}：队列非空时取出队头节点 \texttt{cur}。若 \texttt{cur == goal}，置 \texttt{found = true} 并立即跳出循环（不递增 \texttt{expanded\_nodes}）；否则令 \texttt{expanded\_nodes++}，按 \texttt{DR}/\texttt{DC} 固定顺序检查四个邻居。对合法且未访问的邻居，\textbf{在入队瞬间立即标记 \texttt{visited = true}}、写入 \texttt{parent} 并入队，同时更新 \texttt{peak\_frontier\_size}。
+    \item \textbf{路径回溯}：若 \texttt{found} 为真，从 \texttt{goal} 沿 \texttt{parent} 指针逆向回溯至 \texttt{start}，调用 \texttt{std::reverse} 翻转序列，得到正向最优路径及代价 \texttt{path.size() - 1}。
+\end{enumerate}
+
+\noindent\textbf{关键设计细节：}将 \texttt{visited} 标记置于“入队时”而非“出队时”，可确保每个可通行格子在整个搜索过程中至多入队一次，彻底避免了同一状态在队列中的重复堆积，既降低了 \texttt{peak\_frontier\_size}，也保证了时间复杂度严格线性。
+
+\subsubsection{时间与空间复杂度分析}
+设栅格图顶点数 $|V| = R \times C$，由于四邻接图中每个节点至多有 4 条无向边，边数 $|E| \le 2|V| = O(RC)$。
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{时间复杂度}：每个合法节点至多入队与出队一次，队列单次 \texttt{push}/\texttt{pop} 均为 $O(1)$；每次出队检查 4 个邻居为 $O(1)$；最终路径回溯长度不超过 $|V|$。因此总时间复杂度为 $O(|V| + |E|) = O(RC)$。
+    \item \textbf{空间复杂度}：\texttt{visited} 表、\texttt{parent} 表以及队列 \texttt{q} 在最坏情况下均占用 $O(RC)$ 空间，总体辅助空间复杂度为 $O(RC)$。需要指出的是，\texttt{peak\_frontier\_size} 仅反映搜索前沿队列的峰值规模（在二维栅格中通常为 $O(R+C)$ 量级），不代表算法总内存占用。
+\end{itemize}
+
+\subsection{Dijkstra 算法与优先队列实现（同学 B）}
+
+\subsubsection{数据结构选型与算法流程}
+
+Dijkstra 算法通过维护从起点到各节点的当前最短已知距离，优先扩展距离起点最近的节点。与 BFS 使用先进先出队列不同，Dijkstra 需要根据节点的当前距离动态确定扩展顺序，因此本实现（\texttt{src/dijkstra.cpp}）选用 C++ 标准库中的优先队列 \texttt{std::priority\_queue}，并通过最小堆实现按距离从小到大的节点调度。
+
+算法主要维护以下数据结构：
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{距离表 \texttt{dist}}：使用一维 \texttt{std::vector<int>} 存储每个网格节点从起点出发的当前最短已知距离，初始值统一设为无穷大（\texttt{INF}），起点距离初始化为 $0$。
+    \item \textbf{前驱记录表 \texttt{parent}}：使用一维整数数组记录每个节点在当前最优路径中的前驱节点编号，初始值为 $-1$，用于最终恢复完整路径。
+    \item \textbf{优先队列 \texttt{pq}}：采用 \texttt{std::priority\_queue<State, std::vector<State>, std::greater<State>>}，其中 \texttt{State} 为 \texttt{std::pair<int, int>}，分别存储节点当前距离与节点编号。通过 \texttt{std::greater} 将默认最大堆转换为最小堆。
+\end{itemize}
+
+为了将二维坐标映射为一维节点编号，本实现采用行优先编号方式：
+\[
+    id(r,c)=r \times C+c
+\]
+其中 $C$ 为地图列数。反向转换可通过整数除法与取模恢复行列坐标。
+
+核心执行流程如下：
+
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{初始化}：启动计时器并检查起点、终点是否合法。将所有节点距离初始化为 \texttt{INF}，前驱初始化为 $-1$；设置起点距离为 $0$，并将状态 $(0,id(S))$ 放入优先队列。此时队列峰值初始化为 $1$。
+    \item \textbf{取出当前最优状态}：每轮取出优先队列中距离最小的状态 $(d,u)$。若 $d \ne dist[u]$，说明该条目已经过期，节点此前已通过其他路径获得更短距离，因此直接跳过，不进行邻居枚举，也不计入实际扩展次数。
+    \item \textbf{目标检查与邻居扩展}：若取出的有效节点为目标节点，则立即终止搜索，不再枚举邻居。否则将 \texttt{expanded\_nodes} 加一，并按照全局统一的上、右、下、左顺序检查四个邻居。
+    \item \textbf{松弛操作与重复入队}：对于合法且可通行的邻居 $v$，计算候选距离 $d+1$。若
+    \[
+        d+1 < dist[v]
+    \]
+    则更新 $dist[v]$ 与 $parent[v]$，并将新的状态 $(d+1,id(v))$ 放入优先队列，同时更新队列峰值。这里采用“重复入队 + 过期条目跳过”（Lazy Deletion）策略：不主动删除队列中旧的状态，而是在出队时通过距离表判断其是否仍然有效。
+    \item \textbf{路径恢复}：若最终能够到达目标节点，则从目标节点开始，沿 \texttt{parent} 记录的前驱编号逆向回溯至起点，再通过 \texttt{std::reverse} 翻转路径，得到从起点到终点的最短路径。路径代价直接取目标节点的最短距离。
+\end{enumerate}
+
+\noindent\textbf{关键设计细节：}本实现使用 \texttt{std::pair<int,int>} 存储优先队列状态。C++ 中 \texttt{pair} 按字典序比较，因此当两个节点的距离相同时，会进一步按照节点编号从小到大排序。由于节点编号采用行优先方式，这一规则为相同优先级的状态提供了确定性的并列处理顺序。
+
+此外，Dijkstra 与 BFS 的扩展次数采用相同统计口径：只有有效状态出队并实际执行邻居枚举时，才计为一次扩展；过期条目和出队后立即判定为目标的状态均不计入扩展次数。优先队列峰值则按其中实际存储的条目数量统计，重复条目与过期条目均计入。
+
+\subsubsection{时间与空间复杂度分析}
+
+设栅格图顶点数为 $|V|=R\times C$，边数为 $|E|$。由于每个节点至多连接四个相邻节点，因此 $|E|=O(|V|)$。
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{时间复杂度}：每次成功松弛都会向优先队列插入一个新状态，每条边至多触发一次成功松弛，因此最多产生 $O(|E|)$ 次入队操作。每次入队与出队的堆操作复杂度为 $O(\log |V|)$（在本问题的四邻接栅格图中，队列条目总量为 $O(|V|)$）。结合对节点和边的检查，算法总体时间复杂度为
+    \[
+        O((|V|+|E|)\log |V|)
+        \]
+    对于四邻接栅格图，$|E|=O(|V|)$，故可简化为 $O(RC\log(RC))$。
+    \item \textbf{空间复杂度}：距离表与前驱表均需要 $O(|V|)$ 空间；优先队列最多存储 $O(|E|)$ 个状态。因此总体辅助空间复杂度为 $O(|V|+|E|)$，在四邻接栅格图中可简化为 $O(RC)$。
+\end{itemize}
+
+与 BFS 相比，Dijkstra 使用优先队列维护节点的扩展顺序，增加了堆操作开销。在本实验所有边权均为 $1$ 的条件下，两种算法都能够获得最短路径，但 Dijkstra 并不必然比 BFS 更快。该实验可以进一步观察优先队列维护成本与搜索行为之间的关系。
+
+\subsection{A* 算法与曼哈顿距离启发式（同学 C）}
+\textcolor{red}{【TODO：由同学 C 填写。需说明：估价函数 $f(n) = g(n) + h(n)$ 与曼哈顿距离 $h(r,c) = |r - r_T| + |c - c_T|$ 的定义、其在四邻接单位代价栅格下的可采纳性（admissibility）与一致性说明、同 $f$ 值时的并列优先级规则（如优先比较较小 $h$ 或较大 $g$），以及最坏情况时间与空间复杂度分析。】}
+
+% ==================== 第四章 ====================
+\section{正确性测试}
+
+为验证程序在各类场景下的功能正确性与最优性，我们在主程序（\texttt{src/main.cpp}）中集成了路径可视化终端输出功能（将路径空地标记为 \texttt{*} 并保留 \texttt{S}/\texttt{T}），并设计了分级测试方案。
+
+\subsection{基础功能与边界用例测试（同学 A）}
+在前期开发阶段，我们构造了覆盖核心边界条件的 $5 \times 5$ 迷你测试地图集（位于 \texttt{data/mini/} 目录），通过人工核对与自动输出验证了以下三类基础场景：
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{正常可达场景（\texttt{mini\_01\_path.txt}）}：地图含局部障碍墙，存在多条绕行路径。验证 BFS 返回的路径起终点匹配、每步满足四邻接且不穿越障碍，路径代价与人工计算的最短步数完全一致。
+    \item \textbf{完全不可达场景（\texttt{mini\_02\_blocked.txt}）}：障碍墙将起点与终点完全隔断。验证算法正确返回 \texttt{found = false}、路径为空且不发生死循环或越界。
+    \item \textbf{起终点重合场景（通过命令行传入相同起终点坐标）}：验证特判分支正确返回 \texttt{found = true}、\texttt{path\_cost = 0} 与 \texttt{expanded\_nodes = 0}。
+\end{enumerate}
+
+\subsection{多算法路径合法性与结果一致性校验（同学 C）}
+\textcolor{red}{【TODO：由同学 C 填写。等三种算法合体后，说明自动路径校验器（检查起终点、四邻接连续性、无碰撞、步数等于 \texttt{path\_cost}）的实现，并汇总三种算法在全部测试地图上的 \texttt{found} 一致性与最优 \texttt{path\_cost} 一致性验证结果。】}
+
+% ==================== 第五章 ====================
+\section{实验设计与结果分析}
+
+\subsection{实验环境、数据集与测量方法（同学 B \& 同学 C）}
+\textcolor{red}{【TODO：填写以下关键复现信息：}
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{软硬件环境}：统一测试主机的 CPU 型号、内存、操作系统、编译器版本与编译优化选项（如 \texttt{-O2}）。
+    \item \textbf{数据集设计（同学 B）}：至少 3 种地图规模（例如 $50\times 50$、$200\times 200$、$500\times 500$）与至少 2 种障碍布局（例如开放区域/随机稀疏障碍 vs 狭窄通道/迷宫），记录地图生成脚本名称、固定随机种子及每种配置下的地图数量与起终点对数。
+    \item \textbf{计时与重复测量}：明确每组测试独立重复运行至少 3 次并报告均值（或中位数），说明计时范围仅覆盖求解过程。
+\end{itemize}
+\textcolor{red}{】}
+
+\subsection{核心性能指标对比（同学 C）}
+
+% --- 现成的三线表模板，实验数据跑出来后直接填数字即可 ---
+\begin{table}[htbp]
+    \centering
+    \caption{不同地图规模与障碍布局下三种算法的平均性能对比（示例模板）}
+    \label{tab:main_results}
+    \begin{tabular}{llccccc}
+        \toprule
+        \textbf{布局与规模} & \textbf{算法} & \textbf{路径代价} & \textbf{实际扩展次数} & \textbf{队列峰值} & \textbf{耗时 (ms)} \\
+        \midrule
+        开放区域 ($50\times 50$)   & BFS      & -- & -- & -- & -- \\
+                                   & Dijkstra & -- & -- & -- & -- \\
+                                   & A*       & -- & -- & -- & -- \\
+        \midrule
+        狭窄通道 ($50\times 50$)   & BFS      & -- & -- & -- & -- \\
+                                   & Dijkstra & -- & -- & -- & -- \\
+                                   & A*       & -- & -- & -- & -- \\
+        \midrule
+        开放区域 ($200\times 200$) & BFS      & -- & -- & -- & -- \\
+                                   & Dijkstra & -- & -- & -- & -- \\
+                                   & A*       & -- & -- & -- & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- 现成的插图模板，拿到 Python 画好的图后上传到 Overleaf 并取消注释即可 ---
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.85\linewidth]{figures/expanded_vs_time.png}
+%     \caption{不同地图规模下 BFS、Dijkstra 与 A* 的扩展节点数及运行时间对比}
+%     \label{fig:perf_compare}
+% \end{figure}
+
+\textcolor{red}{【TODO：结合表~\ref{tab:main_results} 与对比图表，定量分析：1）在开放区域 vs 狭窄通道/迷宫中，A* 相比 BFS 和 Dijkstra 减少了多少比例的节点扩展；2）对比运行时间，分析堆维护开销（$O(\log V)$）与队列 $O(1)$ 操作的抵消效应；3）对比 \texttt{peak\_frontier\_size} 的变化趋势。】}
+
+% ==================== 第六章 ====================
+\section{独立思考与深入分析}
+\textcolor{red}{【TODO（占 20 分，建议三个人跑出数据后一起写）：可从以下视角任选 2--3 个结合实测数据展开深入讨论：}
+\begin{enumerate}[itemsep=2pt]
+    \item \textbf{扩展数减少是否总能转化为时间收益？} 解释为何在小规模或极度狭窄的迷宫中，BFS 虽然扩展节点略多，但凭借无堆维护开销与连续内存访问，运行时间反而可能接近甚至优于 Dijkstra/A*。
+    \item \textbf{过期条目与队列峰值分析}：统计 Dijkstra/A* 采用“重复入队 + 过期跳过”策略时产生的无效条目比例，讨论其对队列峰值的影响。
+    \item \textbf{同优先级并列规则（Tie-breaking）的影响}：在开放区域大量节点具有相同 $f$ 值时，比较不同 tie-breaking 策略对 A* 扩展次数的影响。
+\end{enumerate}
+\textcolor{red}{】}
+
+% ==================== 第七章 ====================
+\section{结论}
+\textcolor{red}{【TODO：用 1--2 段话总结全文工作，给出针对任务 A 核心问题的明确回答，并简要指出本系统的局限性与未来可扩展方向（如非均匀带权地图或增量重规划）。】}
+
+% ==================== 第八章：分工与 AI 说明 ====================
+\section{成员分工与 AI 工具使用说明}
+
+\subsection{小组成员分工}
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{同学 A}：负责仓库工程框架与 \texttt{CMakeLists.txt} 搭建、公共底层数据结构（\texttt{GridMap}、\texttt{SearchResult} 与统一接口）设计、调试小地图构造、BFS 算法实现与单元测试，以及报告公共框架与 BFS 章节撰写。
+    \item \textbf{同学 B}：负责 Dijkstra 算法与优先队列实现、正式实验地图批量生成脚本（多规模、多布局、固定随机种子）编写，以及报告 Dijkstra 与数据集设计章节撰写。
+    \item \textbf{同学 C}：负责 A* 算法（曼哈顿距离启发式）实现、多算法路径合法性与一致性校验、同一测试环境下的批量实验运行与数据可视化绘图，以及报告 A* 与实验分析章节撰写。
+\end{itemize}
+
+\subsection{AI 工具使用说明}
+在本次大作业中，本小组使用大语言模型（如 Gemini 等 AI 编程与写作助手）辅助开展了以下工作：梳理多文件 C++ 工程目录结构与 CMake 配置规范、理解 C++ 标准库容器与高精度计时语法、调试代码边界问题，以及搭建 LaTeX 报告排版模板。所有核心算法逻辑、实验运行数据与结论分析均由小组成员独立验证并核实，确保代码可复现、数据真实可核查。
+
+% ==================== 参考文献 ====================
+\begin{thebibliography}{9}
+
+\bibitem{dijkstra1959}
+E. W. Dijkstra, ``A Note on Two Problems in Connexion with Graphs,'' \textit{Numerische Mathematik}, vol. 1, pp. 269--271, 1959.
+
+\bibitem{hart1968}
+P. E. Hart, N. J. Nilsson, and B. Raphael, ``A Formal Basis for the Heuristic Determination of Minimum Cost Paths,'' \textit{IEEE Transactions on Systems Science and Cybernetics}, vol. 4, no. 2, pp. 100--107, 1968.
+
+\bibitem{trailblazer}
+Stanford University, \textit{CS106B: Programming Abstractions, Assignment 7: Trailblazer}, Autumn 2017. Available: \url{https://web.stanford.edu/class/archive/cs/cs106b/cs106b.1182/assn/Trailblazer.html}
+
+\bibitem{dlite}
+S. Koenig and M. Likhachev, ``D* Lite,'' in \textit{Proceedings of the Eighteenth National Conference on Artificial Intelligence (AAAI)}, pp. 476--483, 2002.
+
+\end{thebibliography}
+
+\end{document}

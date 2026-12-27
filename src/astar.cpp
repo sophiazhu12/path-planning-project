@@ -1,24 +1,26 @@
 #include "astar.h"
 #include <algorithm>
-#include <tuple>
 #include <chrono>
+#include <cstdlib>
+#include <limits>
 #include <queue>
 #include <vector>
-#include <iostream>
 
-int getId(const GridMap &map, int r, int c){
-	return r*map.cols+c;
-} 
+namespace {
 
-Point getPoint(const GridMap &map, int id){
-	return Point{ id/map.cols, id%map.cols};
+int getId(const GridMap& map, int r, int c) {
+    return r * map.cols + c;
 }
 
-int manhattan(const GridMap &map,int id1, int id2){
-	auto [r, c] = getPoint(map, id1);
-    auto [rr, cc] = getPoint(map, id2);
-	return std::abs(r-rr)+std::abs(c-cc);
-} 
+Point getPoint(const GridMap& map, int id) {
+    return Point{id / map.cols, id % map.cols};
+}
+
+int manhattan(int r1, int c1, int r2, int c2) {
+    return std::abs(r1 - r2) + std::abs(c1 - c2);
+}
+
+}  // namespace
 
 SearchResult solveAStar(const GridMap &map, Point start, Point goal){
 	SearchResult result;
@@ -53,13 +55,10 @@ SearchResult solveAStar(const GridMap &map, Point start, Point goal){
 	const int goal_id=getId(map, goal.r, goal.c);
 	
 	//初始化 
-	const int INF=100000000;
+	const int INF = std::numeric_limits<int>::max();
 	const int total = map.rows * map.cols;
 	std::vector<int> dist(total, INF);
-	std::vector<int> mht(total);
     std::vector<int> parent(total, -1);
-
-    for(int i=0;i<total;i++) mht[i]=manhattan(map, i, goal_id); 
     
     struct State {
         int f;
@@ -67,6 +66,7 @@ SearchResult solveAStar(const GridMap &map, Point start, Point goal){
         int id;
     };
     struct StateCompare {
+        // 仅按 f = g + h 升序弹出；若 f 相同则按堆内默认顺序（未加 g/h 二级 tie-breaking）
         bool operator()(const State& a, const State& b) const {
             return a.f > b.f;
         }
@@ -78,7 +78,8 @@ SearchResult solveAStar(const GridMap &map, Point start, Point goal){
     > pq;
 
     dist[start_id] = 0;
-    pq.push({mht[start_id]+dist[start_id], dist[start_id], start_id});
+    pq.push({manhattan(start.r, start.c, goal.r, goal.c), 0, start_id});
+    result.peak_frontier_size = 1;
 	
 	
 	while (!pq.empty()) {
@@ -129,7 +130,7 @@ SearchResult solveAStar(const GridMap &map, Point start, Point goal){
                 dist[v] = new_dist;
                 parent[v] = current_id;
 
-                pq.push({new_dist+mht[v], new_dist, v});
+                pq.push({new_dist + manhattan(nr, nc, goal.r, goal.c), new_dist, v});
 
                 //测试
                 //++push_count;

@@ -26,6 +26,19 @@ SearchResult solveDijkstra(const GridMap& map, Point start, Point goal) {
         return result;
     }
 
+    // 特判：起点和终点相同（与 BFS / A* 口径保持一致）
+    if (start == goal) {
+        result.found = true;
+        result.path = {start};
+        result.path_cost = 0;
+        const auto time_end = std::chrono::steady_clock::now();
+        result.elapsed_ms =
+            std::chrono::duration<double, std::milli>(
+                time_end - time_start
+            ).count();
+        return result;
+    }
+
     // 将二维坐标转换为一维编号
     // id = 行号 * 列数 + 列号
     const int total = map.rows * map.cols;
