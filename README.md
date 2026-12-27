@@ -78,11 +78,15 @@ grid-path-planning-bench/
 
 | 成员 | 负责算法 | 配套任务 | 对应文件 |
 | --- | --- | --- | --- |
-| **朱一心** | BFS | 定好地图文本格式、搭好基础代码框架，手敲 **2 张 5×5 迷你小图** 上传 GitHub，让大家立刻开工 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
-| **沈宸萱** | Dijkstra | 按统一格式写脚本批量生成**正式测试用大地图**（覆盖大中小规模 + 空旷/狭窄通道等地形，固定随机种子） | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
-| **何煦晨** | A* | 写路径核对代码；等三人算法在小图调通后，在**同一台电脑**上统一用正式地图跑实验、导数据并画图 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
+| **朱一心** | BFS | 负责仓库框架与统一接口设计（include/grid.h）、调试小图构造（data/mini/）、BFS算
+法实现与单图演示入口（src/bfs.cpp、src/main.cpp）、消融实验实现与分析，以及报告撰写。 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
+| **沈宸萱** | Dijkstra | 负责Dijkstra 算法与优先队列实现（src/dijkstra.cpp）、正式地图批量生成脚本
+（scripts/generate_maps.py）与 30 张测试地图制作，以及报告撰写。 | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
+| **何煦晨** | A* | 负责A*算法（src/astar.cpp）、路径合法性与一致性校验（src/path_validator.cpp)、
+(tests/test_algorithms.cpp）、批量实验入口与绘图脚本（src/benchmark.cpp)、
+(scripts/plot_results.py），以及报告撰写 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
 
-## 作业要求关键约束
+## 要求关键约束
 
 开发与实验前请三人统一以下口径：
 
@@ -158,7 +162,7 @@ grid-path-planning-bench/
 - **编译环境**：支持 C++17 及以上的 GCC / Clang（本仓库直接使用 `g++` 编译）
 - **脚本环境**：Python 3（`generate_maps.py` 仅依赖标准库；`plot_results.py` 额外依赖 `matplotlib` 与 `numpy`）
 
-### 各程序需要什么输入
+### 各程序所需输入
 
 | 程序 | 输入方式 / 命令行参数 | 默认行为与输出 |
 | --- | --- | --- |
