@@ -78,13 +78,9 @@ grid-path-planning-bench/
 
 | 成员 | 负责算法 | 配套任务 | 对应文件 |
 | --- | --- | --- | --- |
-| **朱一心** | BFS | 负责仓库框架与统一接口设计（include/grid.h）、调试小图构造（data/mini/）、BFS算
-法实现与单图演示入口（src/bfs.cpp、src/main.cpp）、消融实验实现与分析，以及报告撰写。 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
-| **沈宸萱** | Dijkstra | 负责Dijkstra 算法与优先队列实现（src/dijkstra.cpp）、正式地图批量生成脚本
-（scripts/generate_maps.py）与 30 张测试地图制作，以及报告撰写。 | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
-| **何煦晨** | A* | 负责A*算法（src/astar.cpp）、路径合法性与一致性校验（src/path_validator.cpp)、
-(tests/test_algorithms.cpp）、批量实验入口与绘图脚本（src/benchmark.cpp)、
-(scripts/plot_results.py），以及报告撰写 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
+| **朱一心** | BFS | 负责仓库框架与统一接口设计、调试小图构造、BFS算法实现与单图演示入口、消融实验实现与分析，以及报告撰写。 | `include/grid.h`, `include/bfs.h`, `src/bfs.cpp`, `src/main.cpp`, `data/mini/` |
+| **沈宸萱** | Dijkstra | 负责Dijkstra 算法与优先队列实现、正式地图批量生成脚本与 30 张测试地图制作，以及报告撰写。 | `include/dijkstra.h`, `src/dijkstra.cpp`, `scripts/generate_maps.py`, `data/bench/` |
+| **何煦晨** | A* | 负责A*算法、路径合法性与一致性校验、批量实验入口与绘图脚本，以及报告撰写 | `include/astar.h`, `src/astar.cpp`, `include/path_validator.h`, `src/path_validator.cpp`, `src/benchmark.cpp`, `tests/test_algorithms.cpp`, `scripts/plot_results.py`, `results/` |
 
 ## 要求关键约束
 
