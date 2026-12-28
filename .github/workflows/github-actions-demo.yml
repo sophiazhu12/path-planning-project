@@ -1,9 +1,9 @@
-name: Explore-GitHub-Actions
-
-on: [push, pull_request]
+name: GitHub Actions Demo
+run-name: ${{ shturl.cc/hA }} is testing out GitHub Actions 🚀
+on: [push]
 
 jobs:
-  build:
+  Explore-GitHub-Actions:
     runs-on: ubuntu-latest
 
     defaults:
@@ -18,21 +18,38 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Compile tests
-        run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude tests/test_algorithms.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o test_algorithms
+      - name: Install Python dependencies
+        run: pip install matplotlib numpy
 
-      - name: Run tests
-        run: ./test_algorithms
+      - name: Compile and run single-map demo
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp -o main
+          ./main
+
+      - name: Compile and run correctness tests
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Iinclude tests/test_algorithms.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o test_algorithms
+          ./test_algorithms
 
       - name: Generate maps
         run: python scripts/generate_maps.py
 
-      - name: Compile benchmark
-        run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o benchmark
+      - name: Compile and run benchmark
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o benchmark
+          ./benchmark
 
-      - name: Run benchmark
-        run: ./benchmark
-
-      - name: Plot results
+      - name: Plot benchmark results
         run: python scripts/plot_results.py
 
+      - name: Run A* tie-break ablation
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/astar_tiebreak_ablation.cpp src/bfs.cpp src/path_validator.cpp -o astar_tiebreak_ablation
+          ./astar_tiebreak_ablation
+          python scripts/plot_astar_ablation.py
+
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-results
+          path: grid-path-planning-bench/results/
