@@ -8,7 +8,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: grid-path-planning-bench
+        working-directory: path-planning-bench
 
     steps:
       - uses: actions/checkout@v4
