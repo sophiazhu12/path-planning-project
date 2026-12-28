@@ -199,28 +199,28 @@
 
 \begin{figure}[htb]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/results/expanded_nodes_comparison.png}
+    \includegraphics[width=0.95\linewidth]{../results/expanded_nodes_comparison.png}
     \caption{不同地图规模与布局下三种算法的平均实际扩展次数对比（误差棒为5张地图样本标准差）}
     \label{fig:expanded}
 \end{figure}
 
 \begin{figure}[htb]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/results/elapsed_time_comparison.png}
+    \includegraphics[width=0.95\linewidth]{../results/elapsed_time_comparison.png}
     \caption{不同地图规模与布局下三种算法的平均运行时间对比（每图取3次中位数后求5图均值）}
     \label{fig:time}
 \end{figure}
 
 \begin{figure}[htb]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/results/peak_frontier_comparison.png}
+    \includegraphics[width=0.95\linewidth]{../results/peak_frontier_comparison.png}
     \caption{不同地图规模与布局下三种算法的待扩展队列峰值条目数对比}
     \label{fig:frontier}
 \end{figure}
 
 \begin{figure}[htb]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/results/astar_relative_efficiency.png}
+    \includegraphics[width=0.95\linewidth]{../results/astar_relative_efficiency.png}
     \caption{基础版A*相对一维BFS的三项指标变化比例（两子图各自独立纵轴）}
     \label{fig:relative}
 \end{figure}
@@ -256,7 +256,7 @@
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\linewidth]{figures/results/bfs_2d_vs_1d_ablation.png}
+    \includegraphics[width=0.95\linewidth]{../results/bfs_2d_vs_1d_ablation.png}
     \caption{消融验证：将BFS辅助数组从二维\texttt{vector<bool>}改为一维\texttt{uint8\_t}前后的耗时对比}
     \label{fig:bfs_ablation}
 \end{figure}
@@ -294,7 +294,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.97\linewidth]{figures/results/astar_tiebreak_ablation.png}
+    \includegraphics[width=0.97\linewidth]{../results/astar_tiebreak_ablation.png}
     \caption{A*不同同$f$值并列规则在扩展次数、队列峰值与运行时间上的对比}
     \label{fig:tiebreak}
 \end{figure}
