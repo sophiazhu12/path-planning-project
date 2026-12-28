@@ -1,14 +1,38 @@
-name: GitHub Actions Demo
-run-name: ${{ github.actor }} is testing out GitHub Actions 🚀
-on: [push]
+name: Explore-GitHub-Actions
+
+on: [push, pull_request]
+
 jobs:
-  Explore-GitHub-Actions:
+  build:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: grid-path-planning-bench
+
     steps:
-      - run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude tests/test_algorithms.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o test_algorithms.exe
-      - run: ./test_algorithms.exe
-      - run: python scripts/generate_maps.py
-      - run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o benchmark.exe
-      - run: ./benchmark.exe
-      - run: python scripts/plot_results.py
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile tests
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude tests/test_algorithms.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o test_algorithms
+
+      - name: Run tests
+        run: ./test_algorithms
+
+      - name: Generate maps
+        run: python scripts/generate_maps.py
+
+      - name: Compile benchmark
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/benchmark.cpp src/bfs.cpp src/dijkstra.cpp src/astar.cpp src/path_validator.cpp -o benchmark
+
+      - name: Run benchmark
+        run: ./benchmark
+
+      - name: Plot results
+        run: python scripts/plot_results.py
 
